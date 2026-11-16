@@ -31,6 +31,7 @@ int	main()
 	values.push_back(6);
 	values.push_back(17);
 
+	// Should find!
 	try
 	{
 		vector_it = easyfind(num, 2);
@@ -41,6 +42,7 @@ int	main()
 		std::cout << "vector: " << e.what() << std::endl;
 	}
 
+	// Should fail!
 	try
 	{
 		vector_it = easyfind(num, 42);
@@ -51,6 +53,7 @@ int	main()
 		std::cout << "vector: " << e.what() << std::endl;
 	}
 
+	// Should find!
 	try
 	{
 		list_it = easyfind(values, 6);
@@ -61,6 +64,7 @@ int	main()
 		std::cout << "list: " << e.what() << std::endl;
 	}
 
+	// Should fail!
 	try
 	{
 		list_it = easyfind(values, 67);
