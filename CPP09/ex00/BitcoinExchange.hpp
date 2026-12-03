@@ -38,14 +38,32 @@
 class BitcoinExchange
 {
 	private:
-		std::map<std::string, float> database_;
+		std::map<std::string, double> database_;
 	public:
 		BitcoinExchange();
 		BitcoinExchange(const BitcoinExchange &copy);
 		BitcoinExchange	&operator=(const BitcoinExchange &other);
 		~BitcoinExchange();
 
-		void	parse_data(std::ifstream &File);
+		void	parseData(std::ifstream	&DBFile);
+		bool	isValidDate(std::string &date) const;
+		bool	setValidRate(std::string &rate, std::string &date, std::string &buffer);
+
+		class missingFormatLineException : public std::exception
+		{
+			public:
+				virtual const char *what() const throw();
+		};
+		class noDataException : public std::exception
+		{
+			public:
+				virtual const char *what() const throw();
+		};
+		class invalidFileException : public std::exception
+		{
+			public:
+				virtual const char *what() const throw();
+		};
 };
 
 #endif
