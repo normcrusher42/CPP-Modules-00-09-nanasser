@@ -51,7 +51,7 @@ class BitcoinExchange
 		BitcoinExchange	&operator=(const BitcoinExchange &other);
 		~BitcoinExchange();
 
-		void	parseData(std::ifstream	&DBFile);
+		void	readData(std::ifstream	&DBFile);
 
 		class missingFormatLineException : public std::exception
 		{

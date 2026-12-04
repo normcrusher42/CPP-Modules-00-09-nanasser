@@ -19,18 +19,16 @@ int	main(int ac, char **av)
 		std::cout << "Argument format: ./btc [file]" << std::endl;
 		return (1);
 	}
-
-	std::ifstream	DBFile(av[1]);
-
 	try
 	{
+		std::ifstream	DBFile(av[1]);
 		BitcoinExchange	BTC;
-		BTC.parseData(DBFile);
+		BTC.readData(DBFile);
+		DBFile.close();
 	}
 	catch (std::exception &e)
 	{
-		std::cerr << e.what() << std::endl;
+		std::cerr << "Error: " << e.what() << std::endl;
 	}
-	DBFile.close();
 	return (0);
 }

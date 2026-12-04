@@ -65,22 +65,22 @@ BitcoinExchange::~BitcoinExchange()
 
 const char	*BitcoinExchange::missingFormatLineException::what() const throw()
 {
-	return (RED "Header does not exist in file!" RESET);
+	return (RED "header does not exist in file!" RESET);
 }
 
 const char	*BitcoinExchange::noDataException::what() const throw()
 {
-	return (RED "No data found in file. Add at least one with the following Format: \033[0m\"YYYY-MM-DD | 0-1000\".");
+	return (RED "no data found in file. Add at least one with the following Format: \033[0m\"YYYY-MM-DD | 0-1000\".");
 }
 
 const char	*BitcoinExchange::invalidFileException::what() const throw()
 {
-	return (RED "Error: could not open file." RESET);
+	return (RED "could not open file." RESET);
 }
 
 const char	*BitcoinExchange::invalidDataException::what() const throw()
 {
-	return (RED "Invalid Data found in data.csv! Make sure format is \033[0m\"YYYY-MM-DD,0-1000\"");
+	return (RED "invalid Data found in data.csv! Make sure format is \033[0m\"YYYY-MM-DD,0-1000\"");
 }
 
 bool	BitcoinExchange::isValidDate_(const std::string &date) const
@@ -180,11 +180,12 @@ void	BitcoinExchange::printData_(const std::string &date, const double &rate) co
 	std::cout << date << " => " << rate << " = " << (rate * it->second) << std::endl;
 }
 
-void	BitcoinExchange::parseData(std::ifstream &DBFile)
+void	BitcoinExchange::readData(std::ifstream &DBFile)
 {
 	if (DBFile.is_open() == 0)
 		throw invalidFileException();
 
+	bool	isEmpty = true;
 	std::string	buffer;
 	std::getline(DBFile, buffer); // skips first line
 	buffer.erase(std::remove(buffer.begin(), buffer.end(), '\r'), buffer.end());
@@ -195,7 +196,8 @@ void	BitcoinExchange::parseData(std::ifstream &DBFile)
 	{
 		buffer.erase(std::remove(buffer.begin(), buffer.end(), '\r'), buffer.end());
 		if (buffer.empty())
-    		continue ;
+			continue ;
+		isEmpty = false;
 		size_t pipePos = buffer.find(" | ");
 		if (pipePos == std::string::npos)
 		{
@@ -222,4 +224,6 @@ void	BitcoinExchange::parseData(std::ifstream &DBFile)
 			continue ;
 		printData_(date, rate);
 	}
+	if (isEmpty)
+		throw noDataException();
 }
