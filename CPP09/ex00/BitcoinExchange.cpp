@@ -13,7 +13,42 @@
 #include "BitcoinExchange.hpp"
 
 BitcoinExchange::BitcoinExchange()
-{}
+{
+	std::ifstream	file("data.csv");
+	std::string		line;
+
+	if (!file.is_open())
+		throw invalidFileException();
+	
+	std::getline(file, line);
+	line.erase(std::remove(line.begin(), line.end(), '\r'), line.end());
+	if (line != "date,exchange_rate")
+		throw missingFormatLineException();
+	while (std::getline(file, line))
+	{
+		line.erase(std::remove(line.begin(), line.end(), '\r'), line.end());
+		if (line.empty())
+    		continue ;
+		size_t commaPos = line.find(',');
+		if (commaPos == std::string::npos)
+			throw invalidDataException();
+		std::string date = line.substr(0, commaPos);
+		std::string value = line.substr(commaPos + 1);
+
+		if (!isValidDate_(date))
+			throw invalidDataException();
+		
+		double rate;
+		std::stringstream valss(value);
+		if (!(valss >> rate) || !valss.eof() || rate < 0)
+			throw invalidDataException();
+		database_[date] = rate;
+	}
+
+	if (database_.empty())
+		throw noDataException();
+	file.close();
+}
 
 BitcoinExchange::BitcoinExchange(const BitcoinExchange &copy) : database_(copy.database_)
 {}
@@ -21,9 +56,7 @@ BitcoinExchange::BitcoinExchange(const BitcoinExchange &copy) : database_(copy.d
 BitcoinExchange	&BitcoinExchange::operator=(const BitcoinExchange &other)
 {
 	if (this != &other)
-	{
 		database_ = other.database_;
-	}
 	return (*this);
 }
 
@@ -32,23 +65,28 @@ BitcoinExchange::~BitcoinExchange()
 
 const char	*BitcoinExchange::missingFormatLineException::what() const throw()
 {
-	return (RED "Header does not exist in file! -- Add \033[0m\"date | value\"\033[0;31m to the top of the file." RESET);
+	return (RED "Header does not exist in file!" RESET);
 }
 
 const char	*BitcoinExchange::noDataException::what() const throw()
 {
-	return (RED "No data found in file. Add at least one with the following Format: \033[0m\"YYYY-MM-DD | PositiveValue\".");
+	return (RED "No data found in file. Add at least one with the following Format: \033[0m\"YYYY-MM-DD | 0-1000\".");
 }
 
 const char	*BitcoinExchange::invalidFileException::what() const throw()
 {
-	return (RED "Couldn't open file! Double-check the spelling or file permissions.");
+	return (RED "Error: could not open file." RESET);
 }
 
-bool	BitcoinExchange::isValidDate(std::string &date) const
+const char	*BitcoinExchange::invalidDataException::what() const throw()
+{
+	return (RED "Invalid Data found in data.csv! Make sure format is \033[0m\"YYYY-MM-DD,0-1000\"");
+}
+
+bool	BitcoinExchange::isValidDate_(const std::string &date) const
 {
 	if (date.length() != 10 || date[4] != '-' || date[7] != '-')
-		return (true);
+		return (false);
 	for (size_t i = 0; i < 10; ++i)
 	{
 		if (i == 4 || i == 7)
@@ -76,7 +114,7 @@ bool	BitcoinExchange::isValidDate(std::string &date) const
 	return (true);
 }
 
-bool	BitcoinExchange::setValidRate(std::string &value, std::string &date, std::string &buffer)
+bool	BitcoinExchange::isValidRate_(const std::string &value, const std::string &buffer, double &rate) const
 {
 	if (value.empty())
 		return (false);
@@ -95,30 +133,51 @@ bool	BitcoinExchange::setValidRate(std::string &value, std::string &date, std::s
 		else if (value[i] == '.' && !hasDot)
 			hasDot = true;
 		else
+		{
+			std::cerr << RED "Error: bad input => " RESET << buffer << std::endl;
 			return (false);
+		}
 	}
 	if (!hasDigit)
+	{
+		std::cerr << RED "Error: bad input => " RESET << buffer << std::endl;
 		return (false);
+	}
 
 	char *endPtr = NULL;
-	double rate = std::strtod(value.c_str(), &endPtr);
+	rate = std::strtod(value.c_str(), &endPtr);
 	if (*endPtr != '\0')
 	{
-		std::cout << RED "Error: bad input => " RESET << buffer << std::endl;
+		std::cerr << RED "Error: bad input => " RESET << buffer << std::endl;
 		return false;
 	}
 	if (rate < 0)
 	{
-		std::cout << RED "Error: not a positive number." RESET << std::endl;
+		std::cerr << RED "Error: not a positive number." RESET << std::endl;
 		return false;
 	}
 	if (rate > 1000)
 	{
-		std::cout << RED "Error: too large a number." RESET << std::endl;
+		std::cerr << RED "Error: too large a number." RESET << std::endl;
 		return false;
 	}
-	database_[date] = rate;
 	return (true);
+}
+
+void	BitcoinExchange::printData_(const std::string &date, const double &rate) const
+{
+	std::map<std::string, double>::const_iterator it = database_.lower_bound(date);
+
+	if (it == database_.end() || it->first != date)
+	{
+		if (it == database_.begin())
+		{
+			std::cerr << RED "Error: bad input => " RESET << date << std::endl;
+			return ;
+		}
+		--it;
+	}
+	std::cout << date << " => " << rate << " = " << (rate * it->second) << std::endl;
 }
 
 void	BitcoinExchange::parseData(std::ifstream &DBFile)
@@ -128,11 +187,15 @@ void	BitcoinExchange::parseData(std::ifstream &DBFile)
 
 	std::string	buffer;
 	std::getline(DBFile, buffer); // skips first line
+	buffer.erase(std::remove(buffer.begin(), buffer.end(), '\r'), buffer.end());
 	if (buffer != "date | value")
 		throw missingFormatLineException();
 
 	while (std::getline(DBFile, buffer))
 	{
+		buffer.erase(std::remove(buffer.begin(), buffer.end(), '\r'), buffer.end());
+		if (buffer.empty())
+    		continue ;
 		size_t pipePos = buffer.find(" | ");
 		if (pipePos == std::string::npos)
 		{
@@ -149,15 +212,14 @@ void	BitcoinExchange::parseData(std::ifstream &DBFile)
 			std::cerr << RED "Error: bad input => " RESET << buffer << std::endl;
 			continue ;
 		}
-		if (this->isValidDate(value) == false)
+		if (!(this->isValidDate_(date)))
 		{
 			std::cerr << RED "Error: bad input => " RESET << buffer << std::endl;
 			continue ;
 		}
-		if (!this->setValidRate(value, date, buffer))
+		double	rate = 0.0;
+		if (!(this->isValidRate_(value, buffer, rate)))
 			continue ;
-		std::cout << date << " => " << database_[date] << std::endl;
+		printData_(date, rate);
 	}
-	if (database_.empty())
-		throw noDataException();
 }

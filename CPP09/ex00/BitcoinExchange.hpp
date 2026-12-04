@@ -15,9 +15,12 @@
 
 # include <iostream>
 # include <fstream>
+# include <sstream>
 # include <string>
 # include <map>
 # include <cstdlib>
+# include <algorithm>
+# include <cctype>
 
 # ifndef GRAY
 #  define GRAY "\033[90m"
@@ -39,6 +42,9 @@ class BitcoinExchange
 {
 	private:
 		std::map<std::string, double> database_;
+		bool	isValidDate_(const std::string &date) const;
+		bool	isValidRate_(const std::string &value, const std::string &buffer, double &rate) const;
+		void	printData_(const std::string &date, const double &rate) const;
 	public:
 		BitcoinExchange();
 		BitcoinExchange(const BitcoinExchange &copy);
@@ -46,8 +52,6 @@ class BitcoinExchange
 		~BitcoinExchange();
 
 		void	parseData(std::ifstream	&DBFile);
-		bool	isValidDate(std::string &date) const;
-		bool	setValidRate(std::string &rate, std::string &date, std::string &buffer);
 
 		class missingFormatLineException : public std::exception
 		{
@@ -60,6 +64,11 @@ class BitcoinExchange
 				virtual const char *what() const throw();
 		};
 		class invalidFileException : public std::exception
+		{
+			public:
+				virtual const char *what() const throw();
+		};
+		class invalidDataException : public std::exception
 		{
 			public:
 				virtual const char *what() const throw();
