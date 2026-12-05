@@ -13,6 +13,14 @@
 #ifndef RPN_HPP
 # define RPN_HPP
 
+# include <stack>
+# include <list> // switch container adapter
+# include <sstream>
+# include <iostream>
+# include <cctype>
+# include <stdexcept>
+# include <climits>
+
 # ifndef GRAY
 #  define GRAY "\033[90m"
 # endif
@@ -32,11 +40,16 @@
 class RPN
 {
 	private:
+		std::stack<int, std::list<int> > stack_;
+		void	applyOperator_(const char &op);
 	public:
 		RPN();
 		RPN(const RPN &copy);
 		RPN	&operator=(const RPN &other);
 		~RPN();
+
+		void	parseTokens(const std::string &expression);
 };
+
 
 #endif

@@ -39,7 +39,7 @@ BitcoinExchange::BitcoinExchange()
 			throw invalidDataException();
 		
 		double rate;
-		std::stringstream valss(value);
+		std::istringstream valss(value);
 		if (!(valss >> rate) || !valss.eof() || rate < 0)
 			throw invalidDataException();
 		database_[date] = rate;
