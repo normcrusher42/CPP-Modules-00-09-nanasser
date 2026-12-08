@@ -17,7 +17,6 @@ int	main(int ac, char **av)
 	if (ac < 2)
 	{
 		std::cout << "Argument format: ./RPN [expressions]" << std::endl;
-		std::cout << "It can be in multiple args or in one string" << std::endl;
 		return (1);
 	}
 	std::string expression;
