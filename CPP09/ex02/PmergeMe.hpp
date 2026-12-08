@@ -15,6 +15,7 @@
 
 # include <iostream>
 # include <sstream>
+# include <string>
 # include <vector>
 # include <deque>
 # include <stdexcept>
@@ -22,6 +23,8 @@
 # include <climits>
 # include <cctype>
 # include <algorithm>
+# include <utility>
+# include <iomanip>
 # include <sys/time.h>
 
 # ifndef GRAY

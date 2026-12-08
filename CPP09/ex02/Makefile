@@ -38,3 +38,8 @@ fclean: clean
 	@rm -rf $(NAME)
 
 re: fclean $(NAME)
+
+test:
+	./PmergeMe `shuf -i 1-100000 -n 3000 | tr "\n" " "` | tee /dev/tty | grep "^After:" | sed 's/After:[ ]*//' | tr ' ' '\n' | sort -nc && echo "SORTED OK!"
+
+.PHONY: all clean fclean re test

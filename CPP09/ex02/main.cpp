@@ -16,7 +16,7 @@ int	main(int ac, char **av)
 {
 	if (ac < 2)
 	{
-		std::cerr << "Error" << std::endl;
+		std::cout << "Argument format: ./PmergeMe [seq of positive numbers]" << std::endl;
 		return (1);
 	}
 	try
@@ -26,7 +26,7 @@ int	main(int ac, char **av)
 	}
 	catch (const std::exception &e)
 	{
-		std::cerr << e.what() << std::endl;
+		std::cerr << RED << e.what() << RESET << std::endl;
 		return (1);
 	}
 	return (0);
